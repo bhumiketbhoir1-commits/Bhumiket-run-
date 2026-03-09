@@ -1,137 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jungle Runner Game</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background: #5cba47;
-            margin: 0;
-            font-family: Arial, sans-serif;
-        }
-        canvas {
-            border: 2px solid #fff;
-            background: #00BFFF;
-        }
-        h1 {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #fff;
-        }
-    </style>
+<title>Bhumiket's Jungle Run</title>
+
+<style>
+
+body{
+background:#0b3d0b;
+color:white;
+text-align:center;
+font-family:sans-serif;
+}
+
+#game{
+width:600px;
+height:250px;
+border:3px solid white;
+margin:auto;
+position:relative;
+overflow:hidden;ackground:linear-gradient(#0b3d0b,#063006);
+}
+
+#player{
+width:40px;
+height:40px;
+background:yellow;
+position:absolute;
+bottom:0;
+left:80px;
+}
+
+#monster{
+width:50px;
+height:50px;
+background:red;
+position:absolute;
+bottom:0;
+right:-60px;
+animation:monsterRun 3s infinite linear;
+}
+
+@keyframes monsterRun{
+0%{right:-60px;}
+100%{right:600px;}
+}
+
+.jump{
+animation:jump 0.5s;
+}
+
+@keyframes jump{
+0%{bottom:0}
+50%{bottom:100px}
+100%{bottom:0}
+}
+
+</style>
 </head>
+
 <body>
-    <h1 id="score">Score: 0</h1>
-    <canvas id="gameCanvas" width="800" height="400"></canvas>
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
 
-        let character, monster, obstacles = [], score = 0;
-        const gravity = 0.5, jumpStrength = 10;
-        let isJumping = false;
+<h1>🌴 Bhumiket's Jungle Run 🌴</h1>
+<p>Press SPACE to jump</p>
 
-        class Character {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.width = 30;
-                this.height = 30;
-                this.dy = 0;
-            }
-            draw() {
-                ctx.fillStyle = '#ffcc00';
-                ctx.fillRect(this.x, this.y, this.width, this.height);
-            }
-            update() {
-                if (this.y + this.height < canvas.height) {
-                    this.dy += gravity;
-                    this.y += this.dy;
-                } else {
-                    this.y = canvas.height - this.height;
-                    this.dy = 0;
-                    isJumping = false;
-                }
-            }
-            jump() {
-                if (!isJumping) {
-                    this.dy = -jumpStrength;
-                    isJumping = true;
-                }
-            }
-        }
+<div id="game">
+<div id="player"></div>
+<div id="monster"></div>
+</div>
 
-        class Monster {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.width = 50;
-                this.height = 50;
-                this.speed = 2;
-            }
-            draw() {
-                ctx.fillStyle = '#c72c3b';
-                ctx.fillRect(this.x, this.y, this.width, this.height);
-            }
-            update() {
-                this.x += this.speed;
-                if (this.x > canvas.width) this.x = -this.width;
-            }
-        }
+<h2 id="score">Score: 0</h2>
 
-        function setup() {
-            character = new Character(50, canvas.height - 60);
-            monster = new Monster(0, canvas.height - 60);
-            spawnObstacle();
-            gameLoop();
-        }
+<script>
 
-        function spawnObstacle() {
-            const obstacle = { x: canvas.width, y: canvas.height - 70, width: 20, height: 20 };
-            obstacles.push(obstacle);
-            setTimeout(spawnObstacle, Math.random() * 2000 + 1000);
-        }
+let player=document.getElementById("player")
+let monster=document.getElementById("monster")
+let score=0
 
-        function drawScore() {
-            ctx.fillStyle = '#fff';
-            ctx.font = '24px Arial';
-            ctx.fillText('Score: ' + score, 10, 30);
-        }
+document.addEventListener("keydown",function(e){
 
-        function gameLoop() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            character.update();
-            character.draw();
-            monster.update();
-            monster.draw();
+if(e.code==="Space"){
 
-            obstacles.forEach((obstacle, index) => {
-                ctx.fillStyle = '#000';
-                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-                obstacle.x -= 5;
-                if (obstacle.x + obstacle.width < 0) {
-                    obstacles.splice(index, 1);
-                    score++;
-                }
-            });
+if(!player.classList.contains("jump")){
+player.classList.add("jump")
 
-            drawScore();
-            requestAnimationFrame(gameLoop);
-            score += 0.01; // Increase score over time
-        }
+setTimeout(()=>{
+player.classList.remove("jump")
+},500)
 
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') character.jump();
-        });
+}
 
-        setup();
-    </script>
+}
+
+})
+
+setInterval(()=>{
+
+let playerTop=parseInt(window.getComputedStyle(player).getPropertyValue("bottom"))
+let monsterLeft=parseInt(window.getComputedStyle(monster).getPropertyValue("right"))
+
+if(monsterLeft>450 && monsterLeft<520 && playerTop<30){
+alert("Game Over! Score: "+score)
+location.reload()
+}
+
+score++
+document.getElementById("score").innerText="Score: "+score
+
+},100)
+
+</script>
+
 </body>
 </html>
