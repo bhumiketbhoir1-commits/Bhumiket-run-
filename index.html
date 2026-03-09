@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jungle Runner Game</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #5cba47;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 2px solid #fff;
+            background: #00BFFF;
+        }
+        h1 {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="score">Score: 0</h1>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let character, monster, obstacles = [], score = 0;
+        const gravity = 0.5, jumpStrength = 10;
+        let isJumping = false;
+
+        class Character {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 30;
+                this.height = 30;
+                this.dy = 0;
+            }
+            draw() {
+                ctx.fillStyle = '#ffcc00';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+            update() {
+                if (this.y + this.height < canvas.height) {
+                    this.dy += gravity;
+                    this.y += this.dy;
+                } else {
+                    this.y = canvas.height - this.height;
+                    this.dy = 0;
+                    isJumping = false;
+                }
+            }
+            jump() {
+                if (!isJumping) {
+                    this.dy = -jumpStrength;
+                    isJumping = true;
+                }
+            }
+        }
+
+        class Monster {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 50;
+                this.height = 50;
+                this.speed = 2;
+            }
+            draw() {
+                ctx.fillStyle = '#c72c3b';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+            update() {
+                this.x += this.speed;
+                if (this.x > canvas.width) this.x = -this.width;
+            }
+        }
+
+        function setup() {
+            character = new Character(50, canvas.height - 60);
+            monster = new Monster(0, canvas.height - 60);
+            spawnObstacle();
+            gameLoop();
+        }
+
+        function spawnObstacle() {
+            const obstacle = { x: canvas.width, y: canvas.height - 70, width: 20, height: 20 };
+            obstacles.push(obstacle);
+            setTimeout(spawnObstacle, Math.random() * 2000 + 1000);
+        }
+
+        function drawScore() {
+            ctx.fillStyle = '#fff';
+            ctx.font = '24px Arial';
+            ctx.fillText('Score: ' + score, 10, 30);
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            character.update();
+            character.draw();
+            monster.update();
+            monster.draw();
+
+            obstacles.forEach((obstacle, index) => {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                obstacle.x -= 5;
+                if (obstacle.x + obstacle.width < 0) {
+                    obstacles.splice(index, 1);
+                    score++;
+                }
+            });
+
+            drawScore();
+            requestAnimationFrame(gameLoop);
+            score += 0.01; // Increase score over time
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') character.jump();
+        });
+
+        setup();
+    </script>
+</body>
+</html>
